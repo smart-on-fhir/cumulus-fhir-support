@@ -28,6 +28,7 @@ from .notes import (
     anon_id,
     anon_ref,
     get_text_from_note_res,
+    get_unparsed_note_mimetypes,
     make_note_filter,
     make_note_ref_scanner,
     note_res_has_text,

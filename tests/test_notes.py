@@ -94,8 +94,23 @@ class NoteTests(unittest.TestCase):
         ),
         (  # unsupported mime type
             "DiagnosticReport",
-            [("application/pdf", "pdf", None)],
-            (ValueError, "No textual mimetype found"),
+            [("image/png", "png", None)],
+            (ValueError, "No textual mimetype found$"),
+        ),
+        (
+            "DocumentReference",
+            [("application/pdf", None, "url")],
+            (ValueError, "No textual mimetype found$"),
+        ),
+        (
+            "DocumentReference",
+            [("application/pdf", "pdf", None), ("text/plain", "text", None)],
+            "text",
+        ),
+        (  # remote text preferred over unparsed text (pdf, xml)
+            "DocumentReference",
+            [("application/pdf", "pdf", None), ("text/html", None, "url")],
+            (cfs.RemoteAttachment, "only available via URL"),
         ),
         (  # no attachments
             "DiagnosticReport",
@@ -150,6 +165,27 @@ class NoteTests(unittest.TestCase):
             assert cfs.note_res_has_text(note_res) == has_text, result
             with self.assertRaisesRegex(*result):
                 cfs.get_text_from_note_res(note_res)
+
+    def test_get_unparsed_note_mimetypes(self):
+        docref = {
+            "resourceType": "DocumentReference",
+            "content": [
+                {"attachment": {"contentType": "application/pdf", "data": "AA=="}},
+                {"attachment": {"contentType": "application/pdf", "data": "AA=="}},
+                {"attachment": {"contentType": "Text/XML; charset=utf-8", "data": ""}},
+                {"attachment": {"contentType": "application/xml", "url": "url"}},
+                {"attachment": {"contentType": "text/plain", "data": "AA=="}},
+                {"attachment": {"data": "AA=="}},
+                {"format": {"code": "no-attachment"}},
+            ],
+        }
+        assert cfs.get_unparsed_note_mimetypes(docref) == {"application/pdf", "text/xml"}
+
+        dxreport = {"resourceType": "DiagnosticReport"}
+        assert cfs.get_unparsed_note_mimetypes(dxreport) == set()
+
+        with self.assertRaisesRegex(ValueError, "Patient is not a supported clinical note type"):
+            cfs.get_unparsed_note_mimetypes({"resourceType": "Patient"})
 
     def test_ref_set(self):
         assert bool(cfs.RefSet()) is False
