@@ -8,6 +8,8 @@ from typing import Protocol
 
 import inscriptis
 
+UNPARSED_MIMETYPES = {"application/pdf", "application/xml", "text/xml"}
+
 ################
 # Anonymized IDs
 ################
@@ -88,6 +90,33 @@ def get_text_from_note_res(note_res: dict) -> str:
         text = inscriptis.get_text(text)
 
     return text.strip()
+
+
+def get_unparsed_note_mimetypes(resource: dict) -> set[str]:
+    """
+    Returns the mimetypes of any extracted (inlined) attachments which are
+    not basic textual mimetypes and do not have additional parsing implemented.
+    """
+    found_mimetypes = set()
+
+    match resource["resourceType"]:
+        case "DiagnosticReport":
+            attachments = resource.get("presentedForm", [])
+        case "DocumentReference":
+            attachments = [
+                content["attachment"]
+                for content in resource.get("content", [])
+                if "attachment" in content
+            ]
+        case _:
+            raise ValueError(f"{resource['resourceType']} is not a supported clinical note type.")
+
+    for attachment in attachments:
+        if "contentType" in attachment and attachment.get("data") is not None:
+            mimetype, _ = _parse_content_type(attachment["contentType"])
+            if mimetype in UNPARSED_MIMETYPES:
+                found_mimetypes.add(mimetype)
+    return found_mimetypes
 
 
 def _parse_content_type(content_type: str) -> (str, str):
