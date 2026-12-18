@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install ".[tests]"
+          python -m pip install . --group test
 
       - name: Test with pytest
         run: |
@@ -52,12 +52,9 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - run: echo "No check required; job is for orphaned CI task compatibility"
 
-      - name: Install linters
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install .[dev]
-
-      - name: Run ruff
-        run: ruff check --output-format=github .
+  formatting:
+    uses: smart-on-fhir/smart-actions/.github/workflows/linting-template.yaml@main
+    with:
+      PYTHON_VERSION: "3.11"
