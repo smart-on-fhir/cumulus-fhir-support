@@ -27,19 +27,17 @@ classifiers = [
 dynamic = ["description", "version"]
 
 [dependency-groups]
-test = [
+dev = [
+    "pre-commit",
+    # Ruff is using minor versions for breaking changes until their 1.0 release.
+    # See https://docs.astral.sh/ruff/versioning/
+    "ruff < 0.16",  # keep in rough sync with .pre-commit-config.yaml,
     "ddt",
     "fsspec",
     "pytest",
     "pytest-cov",
     "respx",
     "time-machine",
-]
-dev = [
-    "pre-commit",
-    # Ruff is using minor versions for breaking changes until their 1.0 release.
-    # See https://docs.astral.sh/ruff/versioning/
-    "ruff < 0.16",  # keep in rough sync with .pre-commit-config.yaml
 ]
 
 [project.urls]
