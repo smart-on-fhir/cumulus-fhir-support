@@ -12,6 +12,15 @@ concurrency:
 
 jobs:
   unittest:
+    name: unit tests
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - run: echo "No check required; job is for orphaned CI task compatibility"
+
+  unit-test:
     uses: smart-on-fhir/smart-actions/.github/workflows/unit-testing-template.yaml@main
     permissions:
       contents: read
